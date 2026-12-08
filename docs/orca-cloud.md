@@ -22,7 +22,7 @@ Draw lines in an SVG and get infill that **orbits those lines**: rings at a set 
 2. In the process settings, open **Others** and choose **SVG Ring Infill** under **Slicing Pipeline Plugin** (switch the settings to Advanced if you do not see it).
 3. In **File > Plugins**, select SVG Ring Infill and open its **Config** tab (or press **Configure** next to Plugin Configuration in the process settings): load your SVG with **Choose SVG file…** and drag the preview to place the center.
 
-   ![The settings page: live preview of the rings on the left, settings on the right](images/settings_en.png)
+   ![The settings page in the standard Configure window: live preview of the rings on top, settings below](images/settings_en.png)
 
 4. Slice. The sparse infill becomes the ring pattern.
 
