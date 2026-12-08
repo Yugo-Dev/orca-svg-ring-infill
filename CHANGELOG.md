@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4
+
+- The description shows the settings page as it looks in OrcaSlicer's standard Configure window (preview on top, settings below). The plugin itself is unchanged.
+
 ## 0.3.3
 
 - The settings page fits the window OrcaSlicer gives it (the process preset's Configure window is small): the settings scroll in their own column next to a preview that shrinks to fit, and in a narrow window the preview sits above them at a fixed height. A button hides the preview to give the settings the whole window.

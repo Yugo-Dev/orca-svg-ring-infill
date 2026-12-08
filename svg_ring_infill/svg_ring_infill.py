@@ -6,7 +6,7 @@
 # name = "SVG Ring Infill"
 # description = "Turns the lines of an SVG drawing into infill: rings orbit the drawn lines at a set spacing. Move and rotate the pattern center, give each object its own settings. English and Japanese."
 # author = "Yugo Itami"
-# version = "0.3.3"
+# version = "0.3.4"
 # ///
 # Copyright 2026 Yugo Itami
 # SPDX-License-Identifier: Apache-2.0
