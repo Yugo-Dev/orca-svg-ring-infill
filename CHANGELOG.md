@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- The settings page fits the window OrcaSlicer gives it (the process preset's Configure window is small): the settings scroll in their own column next to a preview that shrinks to fit, and in a narrow window the preview sits above them at a fixed height. A button hides the preview to give the settings the whole window.
+
 ## 0.3.2
 
 - OrcaSlicer's language is now taken only from orca.host.app_info(), asked when the settings page opens and on application events such as a slice starting. The plugin no longer reads OrcaSlicer's config file, which also holds sign-in tokens (flagged by Orca Cloud's automated check).

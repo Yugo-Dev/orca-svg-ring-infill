@@ -6,7 +6,7 @@
 # name = "SVG Ring Infill"
 # description = "Turns the lines of an SVG drawing into infill: rings orbit the drawn lines at a set spacing. Move and rotate the pattern center, give each object its own settings. English and Japanese."
 # author = "Yugo Itami"
-# version = "0.3.2"
+# version = "0.3.3"
 # ///
 # Copyright 2026 Yugo Itami
 # SPDX-License-Identifier: Apache-2.0
@@ -916,11 +916,27 @@ CONFIG_UI_HTML = r"""<!doctype html>
 :root{--bg:var(--orca-bg,#fff);--fg:var(--orca-fg,#222);--muted:var(--orca-muted,#777);
 --border:var(--orca-border,#ccc);--accent:var(--orca-accent,#009688);--accent-fg:var(--orca-accent-fg,#fff);}
 *{box-sizing:border-box}
-body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:13px/1.4 var(--orca-font,-apple-system,"Hiragino Sans",sans-serif)}
-.wrap{display:flex;gap:14px;flex-wrap:wrap}
-.left{flex:1 1 330px;min-width:300px}
-.right{flex:0 1 320px;min-width:260px}
-#preview{width:100%;aspect-ratio:1;border:1px solid var(--border);border-radius:6px;touch-action:none;cursor:grab;display:block;background:var(--bg)}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:13px/1.4 var(--orca-font,-apple-system,"Hiragino Sans",sans-serif)}
+/* OrcaSlicer decides the size of the window this page lives in (often small), so the page
+   fits itself into it: settings always in their own scrolling column, preview in what is left. */
+.wrap{display:flex;gap:12px;height:100vh;padding:10px}
+.left{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:4px}
+.right{flex:0 0 320px;min-height:0;overflow-y:auto;padding-right:4px}
+.pvbar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pvbar .hint{flex:1;min-width:0}
+#togglePreview{padding:2px 8px;font-size:12px;white-space:nowrap}
+#preview{flex:1 1 auto;min-height:0;width:100%;height:100%;border:1px solid var(--border);border-radius:6px;touch-action:none;cursor:grab;display:block;background:var(--bg)}
+.left.collapsed #preview,.left.collapsed .pvnote{display:none}
+.left.collapsed{flex:0 0 auto;height:auto!important}
+@media (max-width:640px){
+ .wrap{flex-direction:column;gap:8px}
+ .left{flex:0 0 auto;height:42vh}
+ .pvnote{display:none}
+ .right{flex:1 1 auto;width:100%;padding-right:0}
+ input[type=number],select{width:96px}
+}
+@media (max-width:640px) and (max-height:420px){.left{height:32vh}}
 #preview.drag{cursor:grabbing}
 fieldset{border:1px solid var(--border);border-radius:6px;margin:0 0 10px;padding:8px 10px}
 legend{color:var(--muted);padding:0 4px}
@@ -933,16 +949,16 @@ button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(
 .drop{border:1px dashed var(--border);border-radius:6px;padding:10px;text-align:center;color:var(--muted);margin-bottom:6px}
 .drop.over{border-color:var(--accent);color:var(--accent)}
 .hint{color:var(--muted);font-size:12px}
-#status{min-height:1.4em;margin-top:6px;font-size:12px}
+#status{min-height:1.4em;font-size:12px}
 .err{color:#d33}
 .bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 #hidden{position:absolute;left:-10000px;top:0;width:10px;height:10px;overflow:hidden}
 </style></head><body>
 <div class="wrap">
- <div class="left">
-  <svg id="preview" xmlns="http://www.w3.org/2000/svg"></svg>
-  <div class="hint"><span data-t="drag_hint"></span><span id="previewnote"></span></div>
-  <div id="status"></div>
+ <div class="left" id="left">
+  <div class="pvbar"><span id="status" class="hint"></span><button id="togglePreview" type="button"></button></div>
+  <svg id="preview" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
+  <div class="hint pvnote"><span data-t="drag_hint"></span><span id="previewnote"></span></div>
  </div>
  <div class="right">
   <fieldset><legend data-t="target_legend"></legend>
@@ -1000,7 +1016,7 @@ button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(
 <script>
 (function(){
 var I18N={
-en:{drag_hint:"Drag on the preview to move the infill center (hold Shift for 1 mm steps). The cross marks the center. ",
+en:{hide_preview:"Hide preview",show_preview:"Show preview",drag_hint:"Drag on the preview to move the infill center (hold Shift for 1 mm steps). The cross marks the center. ",
  target_legend:"Applies to",make_own:"Create settings for this object",drop_own:"Delete object settings (use shared)",
  add_by_name:"Add by name (object not in the current scene)",object_name:"Object name",add:"Add",
  file_hint:"Load an SVG with the file button. (OrcaSlicer's settings page does not accept dropped files.)",
@@ -1028,7 +1044,7 @@ en:{drag_hint:"Drag on the preview to move the infill center (hold Shift for 1 m
  file_error:"Cannot read the file",make_own_first:"Press “Create settings for this object” first",
  drop_none:"Nothing was dropped",drop_unreadable:"Could not read a file from the dropped data (types: {types}). Use the file button or paste the SVG text.",
  none:"none",read_only:"Read only"},
-ja:{drag_hint:"プレビュー上をドラッグするとインフィルの中心が移動します（Shift を押しながらだと 1 mm 単位）。十字が中心です。",
+ja:{hide_preview:"プレビューを隠す",show_preview:"プレビューを表示",drag_hint:"プレビュー上をドラッグするとインフィルの中心が移動します（Shift を押しながらだと 1 mm 単位）。十字が中心です。",
  target_legend:"設定の対象",make_own:"このオブジェクト専用の設定を作る",drop_own:"専用の設定を削除（共通に戻す）",
  add_by_name:"名前を入力して追加（今のシーンにないオブジェクト）",object_name:"オブジェクト名",add:"追加",
  file_hint:"「ファイルを選択」でSVGを読み込みます（OrcaSlicerの設定画面ではファイルのドラッグ&ドロップは使えません）",
@@ -1060,10 +1076,19 @@ var UI_LANG=__UI_LANG__;
 var lang="en";
 function pickLang(){var s=cfg&&cfg.language;return (s==="en"||s==="ja")?s:(I18N[UI_LANG]?UI_LANG:((navigator.language||"").toLowerCase().indexOf("ja")===0?"ja":"en"));}
 function t(k,v){var s=(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;if(v)for(var n in v)s=s.split("{"+n+"}").join(v[n]);return s;}
+var previewHidden=false;
+try{previewHidden=localStorage.getItem("svgRingPreviewHidden")==="1";}catch(e){}
+function applyPreviewToggle(){
+  $("left").classList.toggle("collapsed",previewHidden);
+  $("togglePreview").textContent=t(previewHidden?"show_preview":"hide_preview");
+}
 function applyLang(){
   lang=pickLang();document.documentElement.lang=lang;
   Array.prototype.forEach.call(document.querySelectorAll("[data-t]"),function(e){e.textContent=t(e.getAttribute("data-t"));});
   Array.prototype.forEach.call(document.querySelectorAll("[data-tp]"),function(e){e.placeholder=t(e.getAttribute("data-tp"));});
+  applyPreviewToggle();
+  $("preview").setAttribute("aria-label",t("drag_hint"));
+  var tip=document.getElementById("pvtip");if(tip)tip.textContent=t("drag_hint");
 }
 var NUM=["center_offset_x_mm","center_offset_y_mm","scale","rotation_deg","ring_spacing_mm","band_width_mm","max_rings","preview_size_mm","preview_density_pct"];
 var MIN_GAP=0.05;
@@ -1073,7 +1098,7 @@ var cfg={}, lines=[], docCenter=[0,0], dirty=false, saveTimer=null;
 var $=function(id){return document.getElementById(id);};
 var hasOrca=typeof window.orca==="object"&&window.orca;
 
-function status(msg,isErr){var s=$("status");s.textContent=msg||"";s.className=isErr?"err":"";}
+function status(msg,isErr){var s=$("status");s.textContent=msg||"";s.className=isErr?"hint err":"hint";}
 
 function ensureSize(svgEl){
   var vb=svgEl.getAttribute("viewBox");
@@ -1184,7 +1209,7 @@ function render(){
   var ox=num("center_offset_x_mm",0), oy=num("center_offset_y_mm",0), cr=size*0.04;
   var en=val("enabled"), on=en===true||en==="1"||en==="true";
   $("preview").setAttribute("viewBox",(-size/2-pad)+" "+(-size/2-pad)+" "+(size+2*pad)+" "+(size+2*pad));
-  $("preview").innerHTML='<defs><clipPath id="obj"><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'"/></clipPath></defs>'+
+  $("preview").innerHTML='<title id="pvtip">'+esc(t("drag_hint"))+'</title><defs><clipPath id="obj"><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'"/></clipPath></defs>'+
     '<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+(cs.color||"#888")+'" stroke-opacity="0.35" stroke-width="'+(size/300)+'"/>'+
     '<g transform="scale(1,-1)" opacity="'+(on?1:0.25)+'"><g clip-path="url(#obj)" fill="none" stroke-linecap="round" stroke-linejoin="round">'+g+'</g>'+
     '<path d="'+d+'" fill="none" stroke="'+(cs.color||"#222")+'" stroke-width="'+(size/250)+'" stroke-opacity="0.8"/>'+
@@ -1264,6 +1289,9 @@ $("language").addEventListener("change",function(){cfg.language=$("language").va
 $("svg_path").addEventListener("input",function(){put("svg_path",$("svg_path").value.trim().replace(/^["']|["']$/g,""));changed();});
 $("resetCenter").addEventListener("click",function(){put("center_offset_x_mm",0);put("center_offset_y_mm",0);fillForm();changed();});
 $("save").addEventListener("click",save);
+$("togglePreview").addEventListener("click",function(){
+  previewHidden=!previewHidden;try{localStorage.setItem("svgRingPreviewHidden",previewHidden?"1":"0");}catch(e){}
+  applyPreviewToggle();if(!previewHidden)render();});
 $("restore").addEventListener("click",function(){if(hasOrca)window.orca.restoreDefaults();});
 $("applyText").addEventListener("click",function(){setSvg($("svgtext").value);changed();});
 $("target").addEventListener("change",function(){target=$("target").value;fillForm();reparse();render();});
