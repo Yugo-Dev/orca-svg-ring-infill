@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- OrcaSlicer's language is now taken only from orca.host.app_info(), asked when the settings page opens and on application events such as a slice starting. The plugin no longer reads OrcaSlicer's config file, which also holds sign-in tokens (flagged by Orca Cloud's automated check).
+
 ## 0.3.1
 
 - Licensed under the Apache License 2.0: license text, copyright and SPDX header in the plugin.

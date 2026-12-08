@@ -6,7 +6,7 @@
 # name = "SVG Ring Infill"
 # description = "Turns the lines of an SVG drawing into infill: rings orbit the drawn lines at a set spacing. Move and rotate the pattern center, give each object its own settings. English and Japanese."
 # author = "Yugo Itami"
-# version = "0.3.1"
+# version = "0.3.2"
 # ///
 # Copyright 2026 Yugo Itami
 # SPDX-License-Identifier: Apache-2.0
@@ -118,9 +118,10 @@ def log(msg):
 # Languages (English and Japanese)
 # =============================================================================
 # The language follows the plugin config ("language": "auto" | "en" | "ja"). "auto" uses
-# OrcaSlicer's own UI language: orca.host.app_info() where the UI thread allows it, else
-# the "language" OrcaSlicer.conf records, read while the plugin loads (OrcaSlicer only
-# switches language on a restart, which reloads plugins), else the OS locale, else English.
+# OrcaSlicer's own UI language, which orca.host.app_info() gives on the UI thread only: it is
+# asked when the config page opens and on application events (a slice starting, say), and
+# kept for the slicing thread. Before any of those, the OS locale decides, else English.
+# No OrcaSlicer file is read for this: its config file also holds sign-in tokens.
 
 LANGUAGES = ("en", "ja")
 
@@ -201,32 +202,6 @@ def normalize_lang(code):
     return "ja" if code.startswith("ja") else ("en" if code else None)
 
 
-def _conf_language():
-    """OrcaSlicer's UI language from OrcaSlicer.conf in its data folder (the folder that
-    holds orca_plugins/, found by walking up from this file)."""
-    try:
-        here = os.path.dirname(os.path.abspath(__file__))
-    except NameError:  # pragma: no cover
-        return None
-    for _ in range(6):
-        conf = os.path.join(here, "OrcaSlicer.conf")
-        if os.path.isfile(conf):
-            try:
-                with open(conf, "r", encoding="utf-8") as f:
-                    text = f.read()
-                body = text.split("\n# MD5", 1)[0]
-                data = json.loads(body)
-                app = data.get("app", {}) if isinstance(data, dict) else {}
-                return normalize_lang(app.get("language") or data.get("language"))
-            except Exception:  # noqa: BLE001
-                return None
-        parent = os.path.dirname(here)
-        if parent == here:
-            break
-        here = parent
-    return None
-
-
 def _locale_language():
     for var in ("LC_ALL", "LC_MESSAGES", "LANG"):
         lang = normalize_lang(os.environ.get(var))
@@ -235,20 +210,25 @@ def _locale_language():
     return None
 
 
-def detect_language():
-    """OrcaSlicer's UI language. app_info() answers only on the UI thread; elsewhere the
-    value found earlier (or read from OrcaSlicer.conf at load) is used."""
+def remember_ui_language():
+    """Ask OrcaSlicer for its UI language and keep it. orca.host.app_info() answers only
+    on the UI thread, so this is tried where OrcaSlicer calls the plugin from there: the
+    config page and application events such as the start of a slice."""
     global _detected_lang
     try:
         info = orca.host.app_info()
-        lang = normalize_lang(info.get("language") if isinstance(info, dict) else getattr(info, "language", None))
-        if lang:
-            _detected_lang = lang
     except Exception:  # noqa: BLE001 - not on the UI thread, or no such API
-        pass
-    if _detected_lang is None:
-        _detected_lang = _conf_language() or _locale_language() or "en"
-    return _detected_lang
+        return None
+    lang = normalize_lang(info.get("language") if isinstance(info, dict) else getattr(info, "language", None))
+    if lang:
+        _detected_lang = lang
+    return lang
+
+
+def detect_language():
+    """OrcaSlicer's UI language: asked now if this is the UI thread, else the answer kept
+    from earlier in this session, else the OS locale, else English. No file is read."""
+    return remember_ui_language() or _detected_lang or _locale_language() or "en"
 
 
 def resolve_language(setting):
@@ -265,9 +245,6 @@ def tr(msg_id, **kw):
     text = MESSAGES.get(_lang, MESSAGES["en"]).get(msg_id) or MESSAGES["en"][msg_id]
     return text.format(**kw)
 
-
-# Read now: while plugins load, file reads inside the data folder are not yet gated.
-_detected_lang = _conf_language() or _locale_language()
 
 
 # =============================================================================
@@ -770,6 +747,12 @@ class SvgRingInfill(orca.slicing.SlicingPipelineCapabilityBase):
 
     def has_config_ui(self):
         return True
+
+    def on_lifecycle_event(self, event, ctx):
+        # Runs on the thread that raised the event, often the UI thread: a chance to learn
+        # OrcaSlicer's language before the slicing thread needs it.
+        if _detected_lang is None or str(getattr(event, "name", "")) in ("SliceStarted", "NewProject", "ProjectOpened"):
+            remember_ui_language()
 
     def get_config_ui(self):
         # Built each time the page opens, so the object list matches the project.

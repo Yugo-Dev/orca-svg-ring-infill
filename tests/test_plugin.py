@@ -368,7 +368,6 @@ def test_auto_language_uses_detected_ui_language(monkeypatch):
     assert P.resolve_language("auto") == "ja"
     assert P.resolve_language("en") == "en"
     monkeypatch.setattr(P, "_detected_lang", None)
-    monkeypatch.setattr(P, "_conf_language", lambda: None)
     monkeypatch.setattr(P, "_locale_language", lambda: None)
     assert P.resolve_language("auto") == "en"
 
@@ -379,13 +378,33 @@ def test_language_codes_are_normalized():
     assert P.normalize_lang("") is None
 
 
-def test_conf_language_is_read_from_the_data_folder(tmp_path, monkeypatch):
-    plugin_dir = tmp_path / "orca_plugins" / "svg_ring_infill"
-    plugin_dir.mkdir(parents=True)
-    (tmp_path / "OrcaSlicer.conf").write_text(
-        json.dumps({"app": {"language": "ja_JP"}}) + "\n# MD5 checksum abc\n", encoding="utf-8")
-    monkeypatch.setattr(P, "__file__", str(plugin_dir / "svg_ring_infill.py"))
-    assert P._conf_language() == "ja"
+def test_ui_language_is_remembered_from_app_events(monkeypatch):
+    """app_info() works on the UI thread only: an event delivered there is remembered
+    for the slicing thread, where app_info() raises."""
+    monkeypatch.setattr(P, "_detected_lang", None)
+    monkeypatch.setattr(P, "_locale_language", lambda: "en")
+    monkeypatch.setattr(P.orca.host, "app_info", lambda: {"language": "ja_JP"}, raising=False)
+    P.SvgRingInfill().on_lifecycle_event(type("E", (), {"name": "SliceStarted"})(), None)
+
+    def worker_thread():
+        raise RuntimeError("app_info() must be called from the UI thread")
+    monkeypatch.setattr(P.orca.host, "app_info", worker_thread)
+    assert P.resolve_language("auto") == "ja"
+
+
+def test_no_orcaslicer_file_is_read_for_the_language(monkeypatch):
+    """OrcaSlicer.conf holds sign-in tokens: the plugin must never open it."""
+    import builtins
+    opened = []
+    real_open = builtins.open
+    monkeypatch.setattr(builtins, "open", lambda f, *a, **k: opened.append(str(f)) or real_open(f, *a, **k))
+    monkeypatch.setattr(P, "_detected_lang", None)
+    P.resolve_language("auto")
+    P.SvgRingInfill().get_config_ui()
+    run({"svg_data": LINE_SVG})
+    assert not opened
+    src = (HERE.parent / "svg_ring_infill" / "svg_ring_infill.py").read_text(encoding="utf-8")
+    assert "OrcaSlicer.conf" not in src
 
 
 def test_every_message_has_both_languages():
