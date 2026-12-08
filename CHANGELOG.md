@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.3.0
+
+- English and Japanese: the settings page and the slicing messages follow OrcaSlicer's language, or the language picked on the settings page.
+- Ready for Orca Cloud: plugin file `svg_ring_infill_any.py`, icon, description and a GitHub release workflow.
+
+## 0.2.0
+
+- Per-object settings, matched by object name: own SVG, center, rotation, spacing and more.
+- At 100 % infill density the rings are packed with no gaps.
+- Ring spacing 0 (the default) takes the spacing from the infill density.
+- SVG by file path; drag and drop is not offered (OrcaSlicer's settings page does not accept dropped files).
+
+## 0.1.0
+
+- First version: rings around the lines of an SVG, with a movable, rotatable center and a live preview.

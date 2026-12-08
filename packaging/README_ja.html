@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG Ring Infill 使い方</title>
+<style>
+:root{--fg:#1d1d1f;--muted:#666;--line:#ddd;--accent:#00897b;--bg:#fff;--box:#f5f7f7}
+@media (prefers-color-scheme: dark){:root{--fg:#eee;--muted:#aaa;--line:#444;--accent:#4db6ac;--bg:#1e1e1e;--box:#2a2a2a}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.75 -apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:19px;margin:36px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--accent)}
+h3{font-size:16px;margin:22px 0 6px}
+.lead{color:var(--muted);margin:0 0 16px}
+.ver{color:var(--muted);font-size:13px}
+figure{margin:12px 0;display:flex;gap:12px;flex-wrap:wrap}
+figure div{flex:1 1 220px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;color:#555;font-size:13px}
+figure img{width:100%;height:auto}
+ol li,ul li{margin:4px 0}
+code,kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--box);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.box{background:var(--box);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:12px 0}
+.warn{border-left-color:#e08a00}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--box)}
+.path{word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+<h1>SVG Ring Infill</h1>
+<p class="ver">OrcaSlicer 用プラグイン　バージョン __VERSION__</p>
+<p class="lead">SVG に描いた線のまわりを、等間隔の輪でぐるぐる囲むインフィルを作ります。インフィルの中心は自由に動かせ、オブジェクトごとに別の設定もできます。</p>
+
+<figure>
+ <div><img src="images/slice_center.svg" alt="">中心のまま</div>
+ <div><img src="images/slice_offset_rotated.svg" alt="">中心を動かして回転</div>
+ <div><img src="images/slice_per_object.svg" alt="">オブジェクトごとに別の設定</div>
+</figure>
+
+<h2>必要なもの</h2>
+<ul>
+ <li><b>OrcaSlicer 2.6 以降</b>（プラグイン機能があるもの）。macOS と Windows で使えます。</li>
+ <li><b>インターネット接続</b>（最初の1回だけ）。プラグインを初めて読み込むとき、OrcaSlicer が必要な部品（numpy・shapely・svgelements）を自動でダウンロードします。</li>
+</ul>
+
+<h2>インストール</h2>
+<ol>
+ <li>OrcaSlicer のメニューから <b>ファイル &gt; プラグイン</b> を開きます。</li>
+ <li><b>ローカルプラグインをインストール</b> を押し、この配布物の <code>svg_ring_infill.py</code> を選びます。</li>
+ <li>一覧に「SVG Ring Infill」が出ます。<b>インストール直後は「非アクティブ」</b>なので、スイッチで<b>アクティブ化</b>するか、OrcaSlicer を再起動してください。ステータスが「アクティブ」になれば準備完了です。初回は部品のダウンロードで少し時間がかかります。</li>
+</ol>
+<div class="box warn">非アクティブのままスライスすると、エラーは出ずに普通のインフィルになります。模様にならないときは、まずここを確認してください。</div>
+<div class="box">新しいバージョンを入れるときも同じ手順です。「プラグインを上書き」と聞かれたら上書きしてください。設定はそのまま残ります。</div>
+
+<h2>使い方</h2>
+<h3>1. スライスでプラグインを使うようにする</h3>
+<p>プロセス設定の <b>その他</b> ページにある <b>スライスパイプラインプラグイン</b> で「SVG Ring Infill」を選びます。項目が見えないときは、設定の表示を詳細モードに切り替えてください。</p>
+
+<h3>2. SVG と中心を設定する</h3>
+<ol>
+ <li><b>ファイル &gt; プラグイン</b> で「SVG Ring Infill」を選び、<b>設定</b> タブを開きます。</li>
+ <li><b>ファイルを選択</b> で SVG を読み込みます。SVG のテキストを貼り付けたり、ファイルのパスを指定したりもできます。<br>
+   <span class="ver">※ この画面では、ファイルのドラッグ&amp;ドロップは使えません（OrcaSlicer の仕様）。</span></li>
+ <li>左のプレビュー上を<b>ドラッグすると中心が動きます</b>（Shift を押しながらだと 1 mm 単位）。数値でも指定できます。</li>
+ <li>変更は自動で保存されます。あとは普通にスライスするだけです。</li>
+</ol>
+
+<h3>3. オブジェクトごとに変える（必要なときだけ）</h3>
+<ol>
+ <li>設定画面の上の <b>設定の対象</b> でオブジェクトを選びます。</li>
+ <li><b>このオブジェクト専用の設定を作る</b> を押し、そのオブジェクト用に SVG・中心・回転などを変えます。</li>
+ <li>共通の設定に戻すときは <b>専用の設定を削除</b> を押します。</li>
+</ol>
+<p>オブジェクトは<b>名前</b>で見分けます。名前を変えると専用の設定は外れるので、付け直してください。</p>
+
+<h3>4. 表示言語</h3>
+<p>設定画面とスライス時のメッセージは、OrcaSlicer の言語に合わせて日本語または英語で表示されます。設定画面の <b>表示言語</b> で固定することもできます。</p>
+
+<h2>おもな設定</h2>
+<table>
+ <tr><th>項目</th><th>内容</th></tr>
+ <tr><td>中心オフセット X / Y</td><td>パターンの中心を、オブジェクトの中心からどれだけ動かすか（mm）。+X が右、+Y が奥</td></tr>
+ <tr><td>拡大率・回転</td><td>SVG の大きさの倍率と、回転（度、上から見て反時計回り）</td></tr>
+ <tr><td>周回の間隔</td><td>輪と輪の間隔（mm）。<b>0 のときはインフィル密度から自動</b>で決まります（帯の幅 ÷ 密度）</td></tr>
+ <tr><td>帯の幅</td><td>1本の輪の太さ。0 は自動（内部ソリッドインフィルの線幅の2倍）</td></tr>
+ <tr><td>線そのものにも帯を置く</td><td>SVG の線の真上にも輪を置くか</td></tr>
+</table>
+<p><b>インフィル密度 100 %</b> にすると、内部を輪で隙間なく埋めます。</p>
+
+<h2>知っておくと良いこと</h2>
+<ul>
+ <li>輪の部分は「<b>内部ソリッド インフィル</b>」として印刷されます。速度や線幅は、内部ソリッドインフィルの設定が使われます。</li>
+ <li>プロセス設定の「Detect narrow internal solid infill（狭い内部ソリッドインフィルの検出）」は<b>オンのまま</b>にしてください（初期値はオン）。オフだと輪に沿った経路になりません。</li>
+ <li>SVG は<b>線（輪郭）だけ</b>を使い、塗りは無視します。文字を使うときは、文字をアウトライン化（パス化）した SVG にしてください。</li>
+ <li>プラグインの設定は、各自の OrcaSlicer の中に保存されます。プロジェクト（3MF）を渡しても SVG や中心の設定は付いていかないので、SVG ファイルも一緒に渡してください。</li>
+ <li>このプラグインを選んだプロセス設定のプロジェクトを、プラグインが入っていない人が開くと「見つからないプラグイン」と表示されます。</li>
+ <li>形も設定もまったく同じオブジェクトは、OrcaSlicer がスライス結果を使い回すことがあり、そのときは同じ模様になります。どちらかの設定（壁の数など）を1つ変えると別々になります。</li>
+</ul>
+
+<h2>うまくいかないとき</h2>
+<table>
+ <tr><th>症状</th><th>対処</th></tr>
+ <tr><td>プラグインがエラーで読み込めない</td><td>初回は部品のダウンロードが必要です。インターネットにつながる状態で OrcaSlicer を再起動するか、プラグイン画面で「再読み込み」してください。</td></tr>
+ <tr><td>スライスしても模様にならない</td><td>プラグインが「アクティブ」になっているか、「スライスパイプラインプラグイン」で SVG Ring Infill が選ばれているか、インフィル密度が 0 % になっていないかを確認してください。</td></tr>
+ <tr><td>スライス時に設定のエラーが出る</td><td>メッセージに直すべき項目が出ます（例：周回の間隔が帯の幅より狭い）。間隔を 0（自動）にすると解決することが多いです。</td></tr>
+ <tr><td>パス指定の SVG が読めない</td><td><b>ファイル &gt; プラグイン</b> の「権限」タブで、そのフォルダの読み取りを許可してから、もう一度スライスしてください。</td></tr>
+</table>
+
+<h2>アンインストール</h2>
+<p>OrcaSlicer を終了してから、次のフォルダを削除します。</p>
+<ul>
+ <li class="path">macOS：<code>~/Library/Application Support/OrcaSlicer/orca_plugins/svg_ring_infill</code></li>
+ <li class="path">Windows：<code>%APPDATA%\OrcaSlicer\orca_plugins\svg_ring_infill</code></li>
+</ul>
+
+<h2>同梱物</h2>
+<ul>
+ <li><code>svg_ring_infill.py</code>：プラグイン本体</li>
+ <li><code>samples/</code>：試し用の SVG（波・星・十字）</li>
+ <li><code>README_ja.html</code>：この説明（英語版は <code>README_en.html</code>）</li>
+</ul>
+</main>
+</body>
+</html>

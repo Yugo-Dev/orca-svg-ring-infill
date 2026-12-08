@@ -1,0 +1,78 @@
+# Publishes a GitHub release of this repository to Orca Cloud as a new plugin version.
+# Based on the workflow in the Orca Cloud Help Guide ("Publish from GitHub").
+#
+# Before the first release:
+#   1. Create the plugin listing on Orca Cloud once by hand (Plugins > Shared > +).
+#   2. Edit plugin > GitHub publishing: connect this repository (owner/repository).
+#   3. Copy the "Release workflow URL" shown there into PUBLISH_URL below.
+# Then: bump `version` in svg_ring_infill/svg_ring_infill.py, add the version to
+# CHANGELOG.md, push, and publish a GitHub release tagged v<version> (e.g. v0.3.0).
+
+name: Publish to OrcaCloud
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  # Space-separated globs matching the plugin files to upload (.whl / .py).
+  PLUGIN_FILES: "dist/orca-cloud/svg_ring_infill_any.py"
+  # The Release workflow URL for this plugin, from Edit plugin > GitHub publishing.
+  PUBLISH_URL: "https://api.orcaslicer.com/api/v1/plugin-publish/plugins/YOUR-PLUGIN-ID/releases"
+  # The markdown file that holds the plugin description (images relative to it).
+  DESCRIPTION_FILE: "docs/orca-cloud.md"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the plugin file
+        run: |
+          set -euo pipefail
+          python3 tools/build_dist.py
+          header="$(sed -n 's/^# version = "\(.*\)"/\1/p' svg_ring_infill/svg_ring_infill.py)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$header" != "$tag" ]; then
+            echo "Release tag v$tag does not match the plugin version $header" >&2
+            exit 1
+          fi
+
+      - name: Publish release to OrcaCloud
+        run: |
+          set -euo pipefail
+          case "$PUBLISH_URL" in *YOUR-PLUGIN-ID*)
+            echo "Set PUBLISH_URL to this plugin's Release workflow URL first" >&2; exit 1;; esac
+          oidc_token="$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=orcacloud" | jq -r .value)"
+          version="${GITHUB_REF_NAME#v}"
+          changelog="$(jq -r '.release.body // ""' "$GITHUB_EVENT_PATH" | head -c 4000)"
+          metadata="$(jq -cn --arg version "$version" --arg changelog "$changelog" \
+            --rawfile description "$DESCRIPTION_FILE" --arg description_path "$DESCRIPTION_FILE" \
+            '{version: $version, description: $description, description_path: $description_path}
+             + (if $changelog == "" then {} else {changelog: $changelog} end)')"
+          args=(-F "metadata=$metadata")
+          shopt -s nullglob
+          for file in $PLUGIN_FILES; do
+            args+=(-F "files=@$file")
+          done
+          if [ "${#args[@]}" -eq 1 ]; then
+            echo "No plugin files matched: $PLUGIN_FILES" >&2
+            exit 1
+          fi
+          status="$(curl -sS -o response.json -w '%{http_code}' \
+            -H "Authorization: Bearer $oidc_token" \
+            "${args[@]}" \
+            "$PUBLISH_URL")"
+          if [ "$status" != "201" ]; then
+            echo "Publish failed with HTTP $status" >&2
+            jq -c '.error // .' response.json >&2 || true
+            exit 1
+          fi
+          # The response holds check results meant only for you; print just the outcome.
+          jq -c --arg status "$status" '{status: $status, version, level: .security.level}' response.json

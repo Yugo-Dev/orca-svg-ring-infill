@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG Ring Infill guide</title>
+<style>
+:root{--fg:#1d1d1f;--muted:#666;--line:#ddd;--accent:#00897b;--bg:#fff;--box:#f5f7f7}
+@media (prefers-color-scheme: dark){:root{--fg:#eee;--muted:#aaa;--line:#444;--accent:#4db6ac;--bg:#1e1e1e;--box:#2a2a2a}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 -apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:19px;margin:36px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--accent)}
+h3{font-size:16px;margin:22px 0 6px}
+.lead{color:var(--muted);margin:0 0 16px}
+.ver{color:var(--muted);font-size:13px}
+figure{margin:12px 0;display:flex;gap:12px;flex-wrap:wrap}
+figure div{flex:1 1 220px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;color:#555;font-size:13px}
+figure img{width:100%;height:auto}
+ol li,ul li{margin:4px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--box);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.box{background:var(--box);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:12px 0}
+.warn{border-left-color:#e08a00}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--box)}
+.path{word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+<h1>SVG Ring Infill</h1>
+<p class="ver">Plugin for OrcaSlicer, version __VERSION__</p>
+<p class="lead">Turns the lines of an SVG into infill: rings at a set spacing orbit every drawn line. Move the center of the pattern freely, and give each object its own settings.</p>
+
+<figure>
+ <div><img src="images/slice_center.svg" alt="">At the object center</div>
+ <div><img src="images/slice_offset_rotated.svg" alt="">Center moved and rotated</div>
+ <div><img src="images/slice_per_object.svg" alt="">A different pattern per object</div>
+</figure>
+
+<h2>Requirements</h2>
+<ul>
+ <li><b>OrcaSlicer 2.6 or later</b> with the plugin system, on macOS or Windows.</li>
+ <li><b>An internet connection</b>, the first time only. When the plugin first loads, OrcaSlicer downloads what it needs (numpy, shapely and svgelements).</li>
+</ul>
+
+<h2>Install</h2>
+<ol>
+ <li>In OrcaSlicer, open <b>File &gt; Plugins</b>.</li>
+ <li>Click <b>Install local plugin</b> and choose <code>svg_ring_infill.py</code> from this package.</li>
+ <li>SVG Ring Infill appears in the list. <b>Right after installing it is Inactive</b>: turn its switch on to <b>activate</b> it, or restart OrcaSlicer. Once the status says Activated it is ready. The first load takes a little longer while the parts download.</li>
+</ol>
+<div class="box warn">If you slice while the plugin is inactive, there is no error: you simply get the normal infill. When the pattern does not appear, check this first.</div>
+<div class="box">To install a newer version, do the same. When asked to overwrite the plugin, do so; your settings are kept.</div>
+
+<h2>How to use</h2>
+<h3>1. Make slicing use the plugin</h3>
+<p>In the process settings, open the <b>Others</b> page and choose SVG Ring Infill under <b>Slicing Pipeline Plugin</b>. If you do not see it, switch the settings view to Advanced.</p>
+
+<h3>2. Set the SVG and the center</h3>
+<ol>
+ <li>In <b>File &gt; Plugins</b>, select SVG Ring Infill and open its <b>Config</b> tab.</li>
+ <li>Load an SVG with the file button. You can also paste SVG text or give a file path.<br>
+   <span class="ver">This page does not accept dropped files (an OrcaSlicer limitation).</span></li>
+ <li><b>Drag on the preview to move the center</b> (hold Shift for 1 mm steps), or type the numbers.</li>
+ <li>Changes are saved automatically. Then slice as usual.</li>
+</ol>
+
+<h3>3. Per object (only when you need it)</h3>
+<ol>
+ <li>At the top of the settings page, pick the object under <b>Applies to</b>.</li>
+ <li>Click <b>Create settings for this object</b> and change its SVG, center, rotation and so on.</li>
+ <li>To go back to the shared settings, click <b>Delete object settings</b>.</li>
+</ol>
+<p>Objects are matched by <b>name</b>. If you rename an object, its own settings no longer apply: set them up again.</p>
+
+<h3>4. Language</h3>
+<p>The settings page and the slicing messages follow OrcaSlicer's language (English or Japanese). You can also fix the language under <b>Language</b> on the settings page.</p>
+
+<h2>Main settings</h2>
+<table>
+ <tr><th>Setting</th><th>What it does</th></tr>
+ <tr><td>Center offset X / Y</td><td>How far the pattern center sits from the object center (mm). +X is right, +Y is toward the back</td></tr>
+ <tr><td>Scale, rotation</td><td>Size multiplier of the SVG, and rotation (degrees, counter-clockwise seen from above)</td></tr>
+ <tr><td>Ring spacing</td><td>Distance between rings (mm). <b>0 takes it from the infill density</b> (band width ÷ density)</td></tr>
+ <tr><td>Band width</td><td>Width of one ring. 0 is automatic (twice the internal solid infill line width)</td></tr>
+ <tr><td>Band on the lines themselves</td><td>Whether a ring also sits right on top of the SVG lines</td></tr>
+</table>
+<p>With <b>100 % infill density</b> the interior is filled with rings packed with no gaps.</p>
+
+<h2>Good to know</h2>
+<ul>
+ <li>The rings print as <b>internal solid infill</b>: its speed and line width apply.</li>
+ <li>Keep <b>Detect narrow internal solid infill</b> on in the process settings (it is on by default). Without it the rings are not printed as loops along the ring.</li>
+ <li>Only the <b>lines (outlines)</b> of the SVG count; fills are ignored. Convert text to outlines (paths) first.</li>
+ <li>Plugin settings live in each person's own OrcaSlicer. A project (3MF) does not carry the SVG or the center, so send the SVG file along.</li>
+ <li>Someone without the plugin who opens a project that uses it sees a "Missing Plugins" message.</li>
+ <li>OrcaSlicer may reuse the slices of objects that have the same shape and settings, and then they get the same pattern. Change one setting (the wall count, say) of either object to slice them apart.</li>
+</ul>
+
+<h2>Troubleshooting</h2>
+<table>
+ <tr><th>Problem</th><th>What to do</th></tr>
+ <tr><td>The plugin fails to load</td><td>The first load needs to download parts. Restart OrcaSlicer while online, or click Reload in the Plugins window.</td></tr>
+ <tr><td>No pattern after slicing</td><td>Check that the plugin is Activated, that SVG Ring Infill is chosen under Slicing Pipeline Plugin, and that the infill density is not 0 %.</td></tr>
+ <tr><td>A settings error when slicing</td><td>The message names the setting to fix (for example, ring spacing narrower than the band). Setting the spacing to 0 (automatic) usually solves it.</td></tr>
+ <tr><td>An SVG given by path cannot be read</td><td>In <b>File &gt; Plugins</b>, allow reading that folder on the Permissions tab, then slice again.</td></tr>
+</table>
+
+<h2>Uninstall</h2>
+<p>Quit OrcaSlicer, then delete this folder:</p>
+<ul>
+ <li class="path">macOS: <code>~/Library/Application Support/OrcaSlicer/orca_plugins/svg_ring_infill</code></li>
+ <li class="path">Windows: <code>%APPDATA%\OrcaSlicer\orca_plugins\svg_ring_infill</code></li>
+</ul>
+
+<h2>Contents</h2>
+<ul>
+ <li><code>svg_ring_infill.py</code>: the plugin</li>
+ <li><code>samples/</code>: SVGs to try (wave, star, cross)</li>
+ <li><code>README_en.html</code>: this guide (Japanese: <code>README_ja.html</code>)</li>
+</ul>
+</main>
+</body>
+</html>
