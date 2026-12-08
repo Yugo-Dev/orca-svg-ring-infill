@@ -30,6 +30,7 @@ Draw lines in an SVG and get infill that **orbits those lines**: rings at a set 
 - Plugin settings are stored in your own OrcaSlicer, not in the 3MF: share the SVG along with a project.
 - Text in an SVG must be converted to outlines (paths).
 - Tested with OrcaSlicer 2.6.0 nightly on macOS. The slicing-pipeline API is marked experimental by OrcaSlicer.
+- Open source under the Apache License 2.0: [github.com/Yugo-Dev/orca-svg-ring-infill](https://github.com/Yugo-Dev/orca-svg-ring-infill).
 
 ### 日本語
 

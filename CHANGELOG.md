@@ -4,6 +4,7 @@
 
 - English and Japanese: the settings page and the slicing messages follow OrcaSlicer's language, or the language picked on the settings page.
 - Ready for Orca Cloud: plugin file `svg_ring_infill_any.py`, icon, description and a GitHub release workflow.
+- Licensed under the Apache License 2.0.
 
 ## 0.2.0
 

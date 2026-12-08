@@ -43,6 +43,7 @@ def build_zip(version):
     out = ROOT / "dist" / f"{name}.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(PLUGIN, f"{name}/svg_ring_infill.py")
+        z.write(ROOT / "LICENSE", f"{name}/LICENSE")
         for guide in GUIDES:
             z.writestr(f"{name}/{guide.name}", guide.read_text(encoding="utf-8").replace("__VERSION__", version))
         for svg in sorted((ROOT / "examples").glob("*.svg")):

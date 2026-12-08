@@ -8,6 +8,8 @@
 # author = "Yugo Itami"
 # version = "0.3.0"
 # ///
+# Copyright 2026 Yugo Itami
+# SPDX-License-Identifier: Apache-2.0
 """SVG Ring Infill for OrcaSlicer.
 
 WHAT IT DOES

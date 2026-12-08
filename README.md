@@ -188,3 +188,7 @@ uv pip install --python .venv/bin/python numpy shapely svgelements pytest
 - `tests/fake_orca.py` は、プラグインが使う `orca` API だけを真似た模擬モジュールです。OrcaSlicer なしで `execute()` まで試せます。
 - `tools/gcode_layer_svg.py` は、書き出した G-code の1層を種類別に色分けして SVG にします（`--z 3.0 -o layer.svg`）。
 - 実機での確認は、OrcaSlicer を `--datadir <別フォルダ> --run <script.py>` で起動し、スクリプトから `orca.host.tools.call(...)` でプリンタ導入・キューブ追加・`slicing_pipeline_plugin` 設定・スライス・G-code 書き出しを行いました。プラグインのログは `<datadir>/log/python_*.log` に `[svg_ring_infill]` で始まる行として出ます。
+
+## ライセンス
+
+[Apache License 2.0](LICENSE)。Copyright 2026 Yugo Itami.
