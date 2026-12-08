@@ -20,7 +20,10 @@ Draw lines in an SVG and get infill that **orbits those lines**: rings at a set 
 
 1. Activate the plugin in **File > Plugins**. The first load downloads numpy, shapely and svgelements, so be online once.
 2. In the process settings, open **Others** and choose **SVG Ring Infill** under **Slicing Pipeline Plugin** (switch the settings to Advanced if you do not see it).
-3. In **File > Plugins**, select SVG Ring Infill and open its **Config** tab: load your SVG with the file button and drag the preview to place the center.
+3. In **File > Plugins**, select SVG Ring Infill and open its **Config** tab (or press **Configure** next to Plugin Configuration in the process settings): load your SVG with **Choose SVG file…** and drag the preview to place the center.
+
+   ![The settings page: live preview of the rings on the left, settings on the right](images/settings_en.png)
+
 4. Slice. The sparse infill becomes the ring pattern.
 
 ### Good to know

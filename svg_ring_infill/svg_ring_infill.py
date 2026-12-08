@@ -948,6 +948,9 @@ button{padding:4px 10px;border:1px solid var(--border);border-radius:4px;backgro
 button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .drop{border:1px dashed var(--border);border-radius:6px;padding:10px;text-align:center;color:var(--muted);margin-bottom:6px}
 .drop.over{border-color:var(--accent);color:var(--accent)}
+.filebtn{position:relative;display:inline-block;margin-bottom:6px;padding:5px 14px;border:1px solid var(--accent);border-radius:4px;background:var(--accent);color:var(--accent-fg);cursor:pointer}
+.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.filebtn:has(input:disabled){opacity:.45;cursor:default}
 .hint{color:var(--muted);font-size:12px}
 #status{min-height:1.4em;font-size:12px}
 .err{color:#d33}
@@ -970,7 +973,7 @@ button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(
    </details>
   </fieldset>
   <fieldset><legend>SVG</legend>
-   <div class="drop" id="drop"><input type="file" id="file" accept=".svg,image/svg+xml"><br>
+   <div class="drop" id="drop"><label class="filebtn"><input type="file" id="file" accept=".svg,image/svg+xml"><span data-t="choose_file"></span></label><br>
     <span class="hint" data-t="file_hint"></span></div>
    <details><summary class="hint" data-t="paste_summary"></summary>
     <textarea id="svgtext" spellcheck="false"></textarea>
@@ -1016,10 +1019,10 @@ button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(
 <script>
 (function(){
 var I18N={
-en:{hide_preview:"Hide preview",show_preview:"Show preview",drag_hint:"Drag on the preview to move the infill center (hold Shift for 1 mm steps). The cross marks the center. ",
+en:{choose_file:"Choose SVG file\u2026",hide_preview:"Hide preview",show_preview:"Show preview",drag_hint:"Drag on the preview to move the infill center (hold Shift for 1 mm steps). The cross marks the center. ",
  target_legend:"Applies to",make_own:"Create settings for this object",drop_own:"Delete object settings (use shared)",
  add_by_name:"Add by name (object not in the current scene)",object_name:"Object name",add:"Add",
- file_hint:"Load an SVG with the file button. (OrcaSlicer's settings page does not accept dropped files.)",
+ file_hint:"(OrcaSlicer's settings page does not accept dropped files.)",
  paste_summary:"Paste SVG text",paste_apply:"Use the pasted text",
  path_summary:"Use a file path (read at every slice)",
  path_hint:"Takes priority over the loaded SVG. OrcaSlicer asks for read permission at the first slice. Not shown in the preview.",
@@ -1044,10 +1047,10 @@ en:{hide_preview:"Hide preview",show_preview:"Show preview",drag_hint:"Drag on t
  file_error:"Cannot read the file",make_own_first:"Press “Create settings for this object” first",
  drop_none:"Nothing was dropped",drop_unreadable:"Could not read a file from the dropped data (types: {types}). Use the file button or paste the SVG text.",
  none:"none",read_only:"Read only"},
-ja:{hide_preview:"プレビューを隠す",show_preview:"プレビューを表示",drag_hint:"プレビュー上をドラッグするとインフィルの中心が移動します（Shift を押しながらだと 1 mm 単位）。十字が中心です。",
+ja:{choose_file:"SVG ファイルを選択\u2026",hide_preview:"プレビューを隠す",show_preview:"プレビューを表示",drag_hint:"プレビュー上をドラッグするとインフィルの中心が移動します（Shift を押しながらだと 1 mm 単位）。十字が中心です。",
  target_legend:"設定の対象",make_own:"このオブジェクト専用の設定を作る",drop_own:"専用の設定を削除（共通に戻す）",
  add_by_name:"名前を入力して追加（今のシーンにないオブジェクト）",object_name:"オブジェクト名",add:"追加",
- file_hint:"「ファイルを選択」でSVGを読み込みます（OrcaSlicerの設定画面ではファイルのドラッグ&ドロップは使えません）",
+ file_hint:"（OrcaSlicer の設定画面では、ファイルのドラッグ&ドロップは使えません）",
  paste_summary:"SVGのテキストを直接貼り付ける",paste_apply:"貼り付けた内容を使う",
  path_summary:"ファイルのパスで指定する（スライスのたびに読み込み）",
  path_hint:"指定するとこちらが優先されます。初回のスライス時に読み取りの許可を求められます。プレビューには反映されません。",
@@ -1070,7 +1073,7 @@ ja:{hide_preview:"プレビューを隠す",show_preview:"プレビューを表�
  svg_error:"SVGを読み込めません: {e}",svg_loaded:"SVGを読み込みました（{n} 本の線）",no_save:"（OrcaSlicer外のため保存できません）",
  saved:"保存しました",own_made:"「{t}」専用の設定を作りました（共通の設定をコピー）",own_dropped:"「{t}」は共通の設定に戻りました",
  file_error:"ファイルを読めません",make_own_first:"先に「このオブジェクト専用の設定を作る」を押してください",
- drop_none:"ドロップを受け取れませんでした",drop_unreadable:"ドロップされたデータからファイルを読めませんでした（種類: {types}）。「ファイルを選択」か、SVGのテキストの貼り付けを使ってください。",
+ drop_none:"ドロップを受け取れませんでした",drop_unreadable:"ドロップされたデータからファイルを読めませんでした（種類: {types}）。「SVG ファイルを選択…」か、SVGのテキストの貼り付けを使ってください。",
  none:"なし",read_only:"読み取り専用です"}};
 var UI_LANG=__UI_LANG__;
 var lang="en";

@@ -3,6 +3,8 @@
 ## 0.3.3
 
 - The settings page fits the window OrcaSlicer gives it (the process preset's Configure window is small): the settings scroll in their own column next to a preview that shrinks to fit, and in a narrow window the preview sits above them at a fixed height. A button hides the preview to give the settings the whole window.
+- The file button is drawn by the plugin and follows the plugin's language (the system button followed the OS language).
+- The description shows the settings page.
 
 ## 0.3.2
 
