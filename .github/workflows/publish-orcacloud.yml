@@ -1,11 +1,9 @@
 # Publishes a GitHub release of this repository to Orca Cloud as a new plugin version.
 # Based on the workflow in the Orca Cloud Help Guide ("Publish from GitHub").
 #
-# Before the first release:
-#   1. Create the plugin listing on Orca Cloud once by hand (Plugins > Shared > +).
-#   2. Edit plugin > GitHub publishing: connect this repository (owner/repository).
-#   3. Copy the "Release workflow URL" shown there into PUBLISH_URL below.
-# Then: bump `version` in svg_ring_infill/svg_ring_infill.py, add the version to
+# This repository is connected to the plugin's Orca Cloud listing (Edit plugin >
+# GitHub publishing), and PUBLISH_URL below is that listing's Release workflow URL.
+# To publish: bump `version` in svg_ring_infill/svg_ring_infill.py, add the version to
 # CHANGELOG.md, push, and publish a GitHub release tagged v<version> (e.g. v0.3.0).
 
 name: Publish to OrcaCloud
@@ -22,7 +20,7 @@ env:
   # Space-separated globs matching the plugin files to upload (.whl / .py).
   PLUGIN_FILES: "dist/orca-cloud/svg_ring_infill_any.py"
   # The Release workflow URL for this plugin, from Edit plugin > GitHub publishing.
-  PUBLISH_URL: "https://api.orcaslicer.com/api/v1/plugin-publish/plugins/YOUR-PLUGIN-ID/releases"
+  PUBLISH_URL: "https://api.orcaslicer.com/api/v1/plugin-publish/plugins/1a78b5b4-2373-4e5c-b432-2669434cccac/releases"
   # The markdown file that holds the plugin description (images relative to it).
   DESCRIPTION_FILE: "docs/orca-cloud.md"
 
